@@ -5,6 +5,8 @@ module top_minirv(
 );
 
 reg [31:0] pc_reg;
+reg [31:0] pc_cur;
+
 wire [31:0] next_pc;
 
 assign pc=pc_reg;
@@ -30,6 +32,19 @@ wire [1:0] wb_sel;
 
 wire [31:0] mem_data;
 wire [7:0] wmask;
+
+always @(posedge clk) begin
+    if (rst) begin
+        pc_reg <= 32'h80000000;
+        pc_cur <= 32'h80000000;
+    end 
+    else if(is_ebreak)
+        cpu_ebreak();
+    else begin
+        pc_cur <= pc_reg;     
+        pc_reg <= next_pc;    
+    end
+end
 
 RegisterFile rf(
     .clk(clk),
@@ -63,7 +78,7 @@ EXU exu(
     .rs1_val(rs1_val),
     .rs2_val(rs2_val),
     .imm(imm),
-    .pc(pc),
+    .pc(pc_reg),
     .alu_op(alu_op),
     .is_jalr(is_jalr),
     .alu_src(alu_src),
@@ -81,18 +96,9 @@ WBU wbu(
     .clk(clk),
     .alu_result(result),
     .mem_data(mem_data),
-    .rd(rd),
     .wb_sel(wb_sel),
-    .pc(pc),
+    .pc(pc_reg),
     .wdata(wdata)
-);
-
-PC pc_inst(
-    .clk(clk),
-    .rst(rst),
-    .is_ebreak(is_ebreak),
-    .next_pc(next_pc),
-    .pc(pc_reg)
 );
 
 LSU lsu(

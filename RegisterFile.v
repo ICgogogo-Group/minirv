@@ -17,9 +17,24 @@ module RegisterFile #(
   reg [DATA_WIDTH-1:0] rf [2**ADDR_WIDTH-1:0];
   always @(posedge clk) begin
     if (wen&&waddr!=0) rf[waddr] <= wdata;
-    $display("x0=%d x1=%d x2=%d x3=%d\n", rf[0], rf[1], rf[2], rf[3]);
-    $display("x1(ra)=%d x10(a0)=%d\n", rf[1], rf[10]);
+    // $display("x0=%d x1=%d x2=%d x3=%d x4=%d\n", rf[0], rf[1], rf[2], rf[3],rf[4]);
+    // $display("x1(ra)=%d x10(a0)=%d\n", rf[1], rf[10]);
   end
+
+  integer i;
+
+  always @(posedge clk) begin
+    if (wen && waddr != 0) begin  // 只有写寄存器时才打印（推荐！）
+        $display("==== REG WRITE ====");
+        $display("x%0d <= 0x%08x", waddr, wdata);
+        $display("---- ALL REGS ----");
+        for (i = 0; i < 32; i = i + 1) begin
+            $display("x%0d = 0x%08x", i, rf[i]);
+        end
+        $display("==================\n");
+    end
+end
+
   assign rdata1=(raddr1==0)?0:rf[raddr1];
   assign rdata2=(raddr2==0)?0:rf[raddr2];
 endmodule

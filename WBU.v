@@ -3,7 +3,6 @@ module WBU(
     input [31:0] pc,
     input [31:0] alu_result,
     input [31:0] mem_data,
-    input[4:0] rd,
     input [1:0] wb_sel,
 
     output reg [31:0] wdata

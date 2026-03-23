@@ -22,29 +22,28 @@ always @(*) begin
         default:wmask=8'b0000;
     endcase
 end
-wire [31:0] word;
-assign word=pmem_read(raddr);
-
-wire [31:0] shifted;
-wire [7:0] rbyte;
-assign shifted=word >> (8 * raddr[1:0]);
-assign rbyte=shifted[7:0];
 
 always @(*) begin
-  if (valid) begin // 有读写请求时
-    if (wen) begin // 有写请求时
-      pmem_write(waddr, wdata, wmask);
-    end
-    else begin
-        case (mem_type)
-            2'b00:rdata=word;
-            2'b01:rdata={24'b0,rbyte};
-            default:rdata=0;
-        endcase
-    end
-  end
-  else begin
+  if (valid && !wen) begin
+    reg [31:0] tmp;
+    reg [31:0] shifted;
+
+    tmp = pmem_read({raddr[31:2],2'b00});
+    shifted = tmp >> (8 * raddr[1:0]);
+
+    case (mem_type)
+      2'b00: rdata = tmp;                      // lw
+      2'b01: rdata = {24'b0, shifted[7:0]};    // lbu
+      default: rdata = 0;
+    endcase
+  end else begin
     rdata = 0;
+  end
+end
+
+always @(posedge clk) begin
+  if (valid && wen) begin
+    pmem_write({waddr[31:2],2'b00}, wdata, wmask);
   end
 end
 

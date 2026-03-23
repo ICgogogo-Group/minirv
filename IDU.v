@@ -54,7 +54,7 @@ always @(*) begin
             imm_type=IMM_U;
         end
         default: begin
-        
+            imm_type = IMM_I;
         end
     endcase
 end

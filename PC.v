@@ -1,6 +1,5 @@
 import "DPI-C" function void cpu_ebreak();
 
-
 module PC(
     input clk,
     input rst,
@@ -11,7 +10,7 @@ module PC(
 
 always @(posedge clk) begin
     if(rst)
-        pc<=0;
+        pc<=32'h80000000;
     else if(is_ebreak)
         cpu_ebreak();
     else
